@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cálculo do Índice de Cetano - WebApp</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; }
+    label, input, button { display: block; width: 100%; margin: 8px 0; }
+    input { padding: 8px; font-size: 1em; }
+    button { padding: 10px; font-weight: bold; }
+    .resultado { margin-top: 15px; font-size: 1.2em; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h1>WebApp Cálculo do Índice de Cetano (ASTM D4737)</h1>
+
+<label>Nome da amostra:
+  <input type="text" id="nomeAmostra" placeholder="Nome da amostra" />
+</label>
+
+<label>Data da coleta:
+  <input type="date" id="dataColeta" />
+</label>
+
+<label>Densidade a 15°C (g/cm³):
+  <input type="number" id="densidade" step="0.0001" placeholder="Ex: 0.8887" />
+</label>
+
+<label>T10 (°C) - Temperatura 10%:
+  <input type="number" id="t10" step="0.1" placeholder="Ex: 331.2" />
+</label>
+
+<label>T50 (°C) - Temperatura 50%:
+  <input type="number" id="t50" step="0.1" placeholder="Ex: 332.7" />
+</label>
+
+<label>T90 (°C) - Temperatura 90%:
+  <input type="number" id="t90" step="0.1" placeholder="Ex: 322.0" />
+</label>
+
+<button onclick="calcularIC()">Calcular Índice de Cetano</button>
+
+<div class="resultado" id="resultado"></div>
+
+<script>
+function calcularIC() {
+  const nome = document.getElementById('nomeAmostra').value || 'Sem nome';
+  const data = document.getElementById('dataColeta').value || 'Não informada';
+  const densidade = parseFloat(document.getElementById('densidade').value);
+  const T10 = parseFloat(document.getElementById('t10').value);
+  const T50 = parseFloat(document.getElementById('t50').value);
+  const T90 = parseFloat(document.getElementById('t90').value);
+
+  if ([densidade, T10, T50, T90].some(isNaN)) {
+    alert('Por favor, preencha todos os campos numéricos corretamente.');
+    return;
+  }
+
+  const T10N = T10 - 215;
+  const T50N = T50 - 260;
+  const T90N = T90 - 310;
+
+  const DN = densidade - 0.85;
+  const B = Math.exp(-3.5 * DN) - 1;
+
+  const IC = 45.2
+    + 0.0892 * T10N
+    + (0.131 + 0.901 * B) * T50N
+    + (0.0523 - 0.420 * B) * T90N
+    + 0.00049 * (T10N * T10N - T90N * T90N)
+    + 107 * B
+    + 60 * B * B;
+
+  document.getElementById('resultado').innerHTML = `<p><strong>Amostra:</strong> ${nome}</p>
+                                                    <p><strong>Data:</strong> ${data}</p>
+                                                    <p><strong>Índice de Cetano Calculado:</strong> ${IC.toFixed(2)}</p>`;
+}
+</script>
+
+</body>
+</html>
